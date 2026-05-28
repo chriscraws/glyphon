@@ -26,6 +26,7 @@ type InnerCache = Mutex<
     Vec<(
         TextureFormat,
         MultisampleState,
+        BlendState,
         Option<DepthStencilState>,
         RenderPipeline,
     )>,
@@ -201,6 +202,7 @@ impl Cache {
         device: &Device,
         format: TextureFormat,
         multisample: MultisampleState,
+        blend: BlendState,
         depth_stencil: Option<DepthStencilState>,
     ) -> RenderPipeline {
         let Inner {
@@ -215,8 +217,10 @@ impl Cache {
 
         cache
             .iter()
-            .find(|(fmt, ms, ds, _)| fmt == &format && ms == &multisample && ds == &depth_stencil)
-            .map(|(_, _, _, p)| p.clone())
+            .find(|(fmt, ms, bs, ds, _)| {
+                fmt == &format && ms == &multisample && bs == &blend && ds == &depth_stencil
+            })
+            .map(|(_, _, _, _, p)| p.clone())
             .unwrap_or_else(|| {
                 let pipeline = device.create_render_pipeline(&RenderPipelineDescriptor {
                     label: Some("glyphon pipeline"),
@@ -232,7 +236,7 @@ impl Cache {
                         entry_point: Some("fs_main"),
                         targets: &[Some(ColorTargetState {
                             format,
-                            blend: Some(BlendState::ALPHA_BLENDING),
+                            blend: Some(blend),
                             write_mask: ColorWrites::default(),
                         })],
                         compilation_options: PipelineCompilationOptions::default(),
@@ -247,7 +251,7 @@ impl Cache {
                     multiview_mask: None,
                 });
 
-                cache.push((format, multisample, depth_stencil, pipeline.clone()));
+                cache.push((format, multisample, blend, depth_stencil, pipeline.clone()));
 
                 pipeline
             })

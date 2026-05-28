@@ -1,10 +1,10 @@
-use std::hint;
 use cosmic_text::{Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, SwashCache};
 use criterion::{criterion_group, criterion_main, Criterion};
 use glyphon::{
     Cache, ColorMode, Resolution, TextArea, TextAtlas, TextBounds, TextRenderer, Viewport, Weight,
 };
-use wgpu::{MultisampleState, TextureFormat};
+use std::hint;
+use wgpu::{BlendState, MultisampleState, TextureFormat};
 
 mod state;
 
@@ -26,8 +26,13 @@ fn run_bench(ctx: &mut Criterion) {
         TextureFormat::Bgra8Unorm,
         ColorMode::Web,
     );
-    let mut text_renderer =
-        TextRenderer::new(&mut atlas, &state.device, MultisampleState::default(), None);
+    let mut text_renderer = TextRenderer::new(
+        &mut atlas,
+        &state.device,
+        MultisampleState::default(),
+        BlendState::ALPHA_BLENDING,
+        None,
+    );
 
     let attrs = Attrs::new()
         .family(Family::SansSerif)

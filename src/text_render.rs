@@ -7,7 +7,7 @@ use crate::{
 use cosmic_text::{Color, SubpixelBin};
 use std::slice;
 use wgpu::{
-    Buffer, BufferDescriptor, BufferUsages, DepthStencilState, Device, Extent3d, MultisampleState,
+    BlendState, Buffer, BufferDescriptor, BufferUsages, DepthStencilState, Device, Extent3d, MultisampleState,
     Origin3d, Queue, RenderPass, RenderPipeline, TexelCopyBufferLayout, TexelCopyTextureInfo,
     TextureAspect, COPY_BUFFER_ALIGNMENT,
 };
@@ -26,6 +26,7 @@ impl TextRenderer {
         atlas: &mut TextAtlas,
         device: &Device,
         multisample: MultisampleState,
+        blend: BlendState,
         depth_stencil: Option<DepthStencilState>,
     ) -> Self {
         let vertex_buffer_size = next_copy_buffer_size(4096);
@@ -36,7 +37,7 @@ impl TextRenderer {
             mapped_at_creation: false,
         });
 
-        let pipeline = atlas.get_or_create_pipeline(device, multisample, depth_stencil);
+        let pipeline = atlas.get_or_create_pipeline(device, multisample, blend, depth_stencil);
 
         Self {
             vertex_buffer,

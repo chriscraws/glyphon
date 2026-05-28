@@ -7,7 +7,7 @@ use lru::LruCache;
 use rustc_hash::FxHasher;
 use std::{collections::HashSet, hash::BuildHasherDefault};
 use wgpu::{
-    BindGroup, DepthStencilState, Device, Extent3d, MultisampleState, Origin3d, Queue,
+    BindGroup, BlendState, DepthStencilState, Device, Extent3d, MultisampleState, Origin3d, Queue,
     RenderPipeline, TexelCopyBufferLayout, TexelCopyTextureInfo, Texture, TextureAspect,
     TextureDescriptor, TextureDimension, TextureFormat, TextureUsages, TextureView,
     TextureViewDescriptor,
@@ -380,10 +380,11 @@ impl TextAtlas {
         &self,
         device: &Device,
         multisample: MultisampleState,
+        blend: BlendState,
         depth_stencil: Option<DepthStencilState>,
     ) -> RenderPipeline {
         self.cache
-            .get_or_create_pipeline(device, self.format, multisample, depth_stencil)
+            .get_or_create_pipeline(device, self.format, multisample, blend, depth_stencil)
     }
 
     fn rebind(&mut self, device: &wgpu::Device) {
